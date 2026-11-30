@@ -6,3 +6,5 @@ __pycache__/
 
 # Lab9：YOLO 模型檔不要上傳
 *.pt
+Lab9/Lab9 Homework/best.pt
+Lab9/venv/
