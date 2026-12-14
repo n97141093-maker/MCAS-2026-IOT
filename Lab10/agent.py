@@ -155,7 +155,6 @@ def blink_led(times: int, interval: float) -> dict:
 TOOLS = [set_led, beep, morse, get_pi_status, get_weather, blink_led]
 
 
-
 # ============================================================
 # 主程式：與 Gemini 對話，輸入 exit 結束
 # ============================================================
