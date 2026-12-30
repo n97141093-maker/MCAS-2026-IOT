@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+*.db*
+models/*.onnx
+models/*.yaml
+models/*.pt
+models/*.dat

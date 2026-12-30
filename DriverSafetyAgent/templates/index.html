@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Driver Safety · 駕駛安全監控</title><style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--border:#27384c;--ink:#edf3fa;--muted:#a2b3c7;--accent:#6ee7cf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:var(--ink)}header{display:flex;justify-content:space-between;align-items:center;padding:21px max(24px,calc((100vw - 1220px)/2));border-bottom:1px solid var(--border);background:#111b2b}header p{margin:2px 0 0;color:var(--muted);font-size:13px}.brand{font-weight:750;font-size:22px;display:flex;align-items:center;gap:10px}.logo{background:var(--accent);color:#092b30;border-radius:9px;font-size:14px;padding:7px 9px}.connection{display:flex;gap:8px;align-items:center;font-size:13px}.dot{width:9px;height:9px;background:#f6b44a;border-radius:50%}.dot.ok{background:#6ee7cf}main{max-width:1268px;margin:auto;padding:24px;display:grid;gap:18px}.alert{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border:1px solid #46694f;border-left:5px solid #46d5a1;border-radius:12px;background:#112a29}.alert[data-level="1"]{border-color:#866c37;background:#302919}.alert[data-level="2"]{border-color:#e19047;background:#35251c}.alert[data-level="3"]{border-color:#ef6467;background:#3b2028}.alert small,.alert p{color:#d4dcea}.alert h1{font-size:26px;margin:4px 0}.alert p{margin:0}.level{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;letter-spacing:.09em}.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.panel,.metric{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}.panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 8px}.panel-header h2{margin:0}.muted{color:var(--muted);font-size:12px}.video{aspect-ratio:4/3;background:#080f1b;display:grid;place-items:center;border-radius:8px;overflow:hidden}.video img{width:100%;height:100%;object-fit:contain}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.metric{display:flex;flex-direction:column;justify-content:center;min-height:115px}.metric span,.counts span{color:var(--muted);font-size:13px}.metric strong{font-size:28px;line-height:1.3;margin:8px 0;font-variant-numeric:tabular-nums}.metric small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.controls{display:flex;flex-wrap:wrap;gap:6px}button{background:#1c3145;color:var(--ink);border:1px solid #35556a;border-radius:7px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}button:hover,button.active{background:#235748;border-color:var(--accent)}button:disabled{opacity:.55;cursor:wait}.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.counts>div{padding:12px;background:#0d1727;border-radius:8px}.counts strong{display:block;font-size:30px;margin-top:3px;color:var(--accent)}.timeline{margin-top:20px}.timeline canvas{width:100%;display:block;max-height:180px}.agent-status{color:var(--accent);font-size:13px}.agent-text{white-space:pre-wrap;min-height:52px;overflow-wrap:anywhere}dl{margin:0}dl div{display:flex;justify-content:space-between;padding:6px 0;gap:12px;border-bottom:1px solid var(--border)}dt{color:var(--muted)}dd{margin:0;max-width:65%;text-align:right;overflow-wrap:anywhere}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--border);white-space:nowrap}th{color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 24px 26px}@media(max-width:830px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.counts{grid-template-columns:repeat(2,1fr)}main{padding:14px}.alert{padding:14px}.level{font-size:15px}.alert h1{font-size:21px}.panel{padding:14px}}@media(max-width:380px){.metric strong{font-size:23px}.brand{font-size:17px}}
+
+.video{position:relative}.video-wait{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--muted);text-align:center}.video-wait[hidden]{display:none}.video img.waiting{visibility:hidden}
+
+</style></head>
+<body>
+<header><div><div class="brand"><span class="logo">DS</span> Driver Safety</div><p>Raspberry Pi 即時駕駛監控</p></div><div class="connection"><span id="online" class="dot"></span><span id="mode">連線中</span></div></header>
+<main>
+<section class="alert" id="alert" data-level="1"><div><small>目前監測狀態</small><h1 id="reason">初始化</h1><p id="detail">等待影像資料</p></div><div id="level" class="level">LEVEL 1</div></section>
+<div class="layout">
+<section class="panel camera"><div class="panel-header"><h2>即時影像</h2><span id="fps" class="muted">— FPS</span></div><div class="video" id="video-box"><span id="video-wait" class="video-wait">等待電腦攝影機影像</span><img id="feed" class="waiting" src="{{ url_for('video') }}" alt="即時攝影機畫面"></div><p id="camera_status" class="muted">等待影像</p></section>
+<section class="metrics"><div class="metric"><span>EAR 眼睛長寬比</span><strong id="ear">—</strong><small id="closed">閉眼 — 秒</small></div><div class="metric"><span>MAR 嘴巴長寬比</span><strong id="mar">—</strong><small id="yawns">5 分鐘內 — 次</small></div><div class="metric"><span>手機辨識</span><strong id="phone">—</strong><small id="phone_seconds">持續 — 秒</small></div><div class="metric"><span>監測時間</span><strong id="duration">—</strong><small>本次啟動</small></div><div class="metric"><span>車內溫度</span><strong id="temperature">—</strong><small>DHT11</small></div><div class="metric"><span>相對濕度</span><strong id="humidity">—</strong><small id="sensor_status">等待資料</small></div></section>
+</div>
+<section class="panel"><div class="panel-header"><h2>本次事件統計</h2><span class="muted">每次連續事件僅計一次</span></div><div class="counts"><div><span>持續閉眼</span><strong id="eyes_closed">0</strong></div><div><span>打哈欠</span><strong id="yawn">0</strong></div><div><span>頻繁打哈欠</span><strong id="frequent_yawn">0</strong></div><div><span>手機出現</span><strong id="phone_present">0</strong></div></div><div class="timeline"><h3>近期事件分布</h3><canvas id="chart" height="140" aria-label="每種類型的事件統計長條圖"></canvas></div></section>
+<div class="layout bottom"><section class="panel"><div class="panel-header"><h2>AI Agent 分析</h2><button id="analyze">重新分析</button></div><div class="agent-status" id="agent_status">初始化</div><p class="agent-text" id="agent_text">等待分析結果</p><p class="muted">分析僅供參考，網頁風險狀態由本地規則判斷。</p></section><section class="panel"><h2>模組狀態</h2><dl id="health"></dl></section></div>
+<section class="panel"><div class="panel-header"><h2>歷史事件</h2><span class="muted">最近 100 筆實際事件</span></div><div class="table-wrap"><table><thead><tr><th>時間（瀏覽器當地）</th><th>事件</th><th>數值</th><th>EAR</th><th>MAR</th></tr></thead><tbody id="events"></tbody></table></div></section>
+</main><footer>課程研究原型 · 請在停車時操作 · 尚未經車用安全驗證</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const set=(id,v)=>{$(id).textContent=v??"—"};
+const format=(v,n=2)=>v==null?"—":Number(v).toFixed(n);
+const labels={eyes_closed:"持續閉眼",yawn:"打哈欠",frequent_yawn:"頻繁打哈欠",phone_present:"手機出現"};
+const health={camera_status:"攝影機",landmark_status:"臉部辨識",yolo_status:"YOLO",sensor_status:"DHT11",db_status:"SQLite",zmq_status:"ZeroMQ"};
+let last=null, busy=false;
+function draw(counts){
+ const c=$("chart"),w=Math.max(250,c.clientWidth),h=140,scale=window.devicePixelRatio||1;
+ c.width=w*scale;c.height=h*scale;c.style.height=h+"px";const x=c.getContext("2d");x.scale(scale,scale);
+ const data=Object.entries(labels); const max=Math.max(1,...data.map(([k])=>counts[k]||0));
+ const bar=(w-32)/4; x.font="12px system-ui";x.textAlign="center";
+ data.forEach(([k,label],i)=>{
+  const val=counts[k]||0, bh=val/max*88, mid=16+bar*(i+.5);
+  x.fillStyle="#263b50";x.fillRect(mid-bar*.26,20,bar*.52,88);
+  x.fillStyle="#6ee7cf";x.fillRect(mid-bar*.26,108-bh,bar*.52,bh);
+  x.fillStyle="#edf3fa";x.fillText(String(val),mid,Math.max(14,103-bh));x.fillStyle="#a2b3c7";x.fillText(label,mid,128);
+ });
+}
+function row(s){
+ last=s;$("online").classList.add("ok");set("mode",s.camera_source==="remote"?"遠端攝影機":"本機攝影機");
+ $("alert").dataset.level=s.level;set("reason",s.reason);set("level","LEVEL "+s.level);
+ set("detail",s.vision_age==null?"等待影像資料":"上次影像更新 "+s.vision_age+" 秒前 · "+(s.face_valid?"臉部已追蹤":"臉部未追蹤"));
+ set("fps",format(s.fps,1)+" FPS");set("camera_status",s.camera_status);
+ set("ear",format(s.ear));set("mar",format(s.mar));set("closed","閉眼 "+format(s.closed_seconds,1)+" 秒");
+ set("yawns","5 分鐘內 "+s.yawns_window+" 次");set("phone",s.phone==null?"未知":s.phone?"偵測到":"未偵測到");
+ set("phone_seconds","持續 "+format(s.phone_seconds,1)+" 秒");set("duration",Math.floor(s.duration/60)+"m "+Math.floor(s.duration%60)+"s");
+ set("temperature",s.temperature==null?"—":format(s.temperature,1)+" °C");set("humidity",s.humidity==null?"—":format(s.humidity,1)+" %");
+ set("sensor_status",s.sensor_status);set("agent_status",s.agent_status);set("agent_text",s.agent_text||"等待分析結果");
+ for(const k of Object.keys(labels))set(k,s.counts[k]||0);
+ const missing=s.vision_age==null||s.vision_age>1.5;
+ $("feed").classList.toggle("waiting",missing);$("video-wait").hidden=!missing;set("video-wait",s.camera_status);
+ $("health").replaceChildren(...Object.entries(health).map(([k,l])=>{const div=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=l;dd.textContent=s[k];div.append(dt,dd);return div;}));
+ draw(s.counts);
+}
+async function poll(){if(busy)return;busy=true;try{
+ const response=await fetch("/api/status",{cache:"no-store",signal:AbortSignal.timeout(3000)});if(!response.ok)throw Error();row(await response.json());
+ }catch(e){$("online").classList.remove("ok");set("mode","連線中斷");set("reason","監控連線中斷");$("alert").dataset.level=1;set("level","UNKNOWN");$("feed").classList.add("waiting");$("video-wait").hidden=false;set("video-wait","監控連線中斷");}finally{busy=false;}}
+async function events(){
+ try{const r=await fetch("/api/events",{signal:AbortSignal.timeout(3000)});if(!r.ok)throw Error();const data=await r.json();
+ $("events").replaceChildren(...data.map(e=>{const tr=document.createElement("tr");for(const v of [new Date(e.timestamp).toLocaleString("zh-TW"),labels[e.kind]||e.kind,format(e.value,1)+(e.kind==="frequent_yawn"?" 次":" 秒"),format(e.ear),format(e.mar)]){const td=document.createElement("td");td.textContent=v;tr.append(td);}return tr;}));
+ if(!data.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="尚無事件";tr.append(td);$("events").append(tr);}
+ }catch(e){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="事件讀取失敗";tr.append(td);$("events").replaceChildren(tr);}}
+async function post(url,data){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!r.ok)throw Error("request failed");}
+$("analyze").addEventListener("click",async()=>{const b=$("analyze");b.disabled=true;try{await post("/api/analyze",{});set("agent_status","分析已排入佇列");}catch(e){set("agent_status","分析請求失敗");}finally{setTimeout(()=>b.disabled=false,1500);}});
+window.addEventListener("resize",()=>{if(last)draw(last.counts);});
+poll();events();setInterval(poll,500);setInterval(events,2500);
+
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+Flask>=3.0,<4
+pyzmq>=26,<28
+python-dotenv>=1,<2
+google-genai>=1,<4
+adafruit-blinka>=8,<10
+adafruit-circuitpython-dht>=4,<5
